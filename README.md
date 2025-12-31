@@ -75,8 +75,3 @@ If this project were to be continued, the following features would be considered
 * **Advanced Analytics**: Incorporate a simple forecasting model to predict future registration trends, providing additional investment insights.  
 * **Enhanced UI/UX**: Introduce custom theming, improved responsiveness for different screen sizes, and more detailed tooltips for all visualizations.  
 * **User Authentication**: Implement a simple login system to protect the dashboard if it were to contain more sensitive data.
-
-## **Submission Details**
-
-* **Video Walkthrough**: A short screen recording (max 5 minutes) is available at the following link: \[Insert YouTube/Drive Link Here\]  
-* **Key Insights from the Video**: The video explains what was built, how to use the dashboard, and key investor insights discovered from the data.  
