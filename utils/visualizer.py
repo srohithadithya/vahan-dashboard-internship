@@ -1,5 +1,5 @@
 import plotly.express as px
-import pandas as pd
+
 
 def create_trend_chart(df, title, y_col, y_title):
     """
@@ -8,13 +8,15 @@ def create_trend_chart(df, title, y_col, y_title):
     if df.empty:
         return px.line(title="No data available to display")
 
-    fig = px.line(df, x='Date', y=y_col, color='Manufacturer',
+    # One point per manufacturer per month (e.g. Mahindra sells both 3W and 4W).
+    monthly = df.groupby(['Date', 'Manufacturer'], as_index=False)[y_col].sum()
+    fig = px.line(monthly, x='Date', y=y_col, color='Manufacturer',
                   title=title,
                   labels={'Date': 'Date', y_col: y_title},
                   line_shape='spline')
-    fig.update_layout(xaxis_title='Date', yaxis_title=y_title, legend_title_text='Manufacturer',
-                      hovermode="x unified")
+    fig.update_layout(legend_title_text='Manufacturer', hovermode="x unified")
     return fig
+
 
 def create_market_share_pie_chart(df, date_range):
     """
@@ -23,31 +25,27 @@ def create_market_share_pie_chart(df, date_range):
     if df.empty:
         return px.pie(title="No data to display market share")
 
-    title = f"Market Share by Manufacturer ({date_range[0].strftime('%b %Y')} to {date_range[1].strftime('%b %Y')})"
+    title = f"Market Share by Manufacturer ({date_range[0]:%b %Y} to {date_range[1]:%b %Y})"
     fig = px.pie(df, values='Market_Share', names='Manufacturer',
                  title=title,
                  hover_data=['Registrations'],
-                 labels={'Market_Share': 'Market Share (%)', 'Manufacturer': 'Manufacturer'})
+                 labels={'Market_Share': 'Market Share (%)'})
     fig.update_traces(textposition='inside', textinfo='percent+label')
     return fig
 
+
 def create_growth_bar_chart(df, title, y_col):
     """
-    Creates a bar chart showing YoY or QoQ growth rates.
+    Creates a bar chart of YoY or QoQ growth for the latest month in df.
     """
-    if df.empty:
-        return px.bar(title="No growth data to display")
-    
-    df = df.dropna(subset=[y_col])
+    latest_date = df['Date'].max()
+    latest = df[df['Date'] == latest_date].dropna(subset=[y_col])
+    if latest.empty:
+        return px.bar(title="Not enough history to compute growth for the selected period")
 
-    if df.empty:
-        return px.bar(title="No growth data available for the selected period")
-
-    df[y_col] = df[y_col] * 100
-
-    fig = px.bar(df, x='Manufacturer', y=y_col, color='Vehicle_Type',
-                 title=title,
-                 labels={y_col: 'Growth (%)', 'Manufacturer': 'Manufacturer'},
+    latest = latest.assign(**{y_col: latest[y_col] * 100})
+    fig = px.bar(latest, x='Manufacturer', y=y_col, color='Vehicle_Type',
+                 title=f"{title} ({latest_date:%b %Y})",
+                 labels={y_col: 'Growth (%)', 'Vehicle_Type': 'Vehicle Type'},
                  barmode='group')
-    fig.update_layout(xaxis_title="Manufacturer", yaxis_title="Growth (%)")
     return fig

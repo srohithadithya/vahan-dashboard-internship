@@ -11,11 +11,12 @@ def generate_synthetic_vahan_data():
     vehicle_types = ['2W', '3W', '4W']
     
     manufacturers = {
-        '2W': ['Honda', 'Hero MotoCorp', 'TVS', 'Bajaj'],
+        '2W': ['Honda', 'Hero MotoCorp', 'TVS', 'Bajaj Auto'],
         '3W': ['Bajaj Auto', 'Piaggio', 'Mahindra'],
         '4W': ['Maruti Suzuki', 'Hyundai', 'Tata Motors', 'Mahindra']
     }
     
+    rng = np.random.default_rng(42)  # fixed seed so the dataset is reproducible
     data = []
     current_date = start_date
 
@@ -23,11 +24,11 @@ def generate_synthetic_vahan_data():
         for vehicle_type in vehicle_types:
             for manufacturer in manufacturers[vehicle_type]:
                 if vehicle_type == '2W':
-                    registrations = np.random.randint(100000, 300000)
+                    registrations = rng.integers(100000, 300000)
                 elif vehicle_type == '4W':
-                    registrations = np.random.randint(50000, 150000)
+                    registrations = rng.integers(50000, 150000)
                 else:
-                    registrations = np.random.randint(5000, 20000)
+                    registrations = rng.integers(5000, 20000)
                 
                 data.append([current_date, manufacturer, vehicle_type, registrations])
 
@@ -44,7 +45,7 @@ def main():
     print("Generating synthetic Vahan data...")
     synthetic_df = generate_synthetic_vahan_data()
     
-    raw_data_dir = 'data/raw'
+    raw_data_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw')
     os.makedirs(raw_data_dir, exist_ok=True)
     
     file_path = os.path.join(raw_data_dir, 'vahan_data_raw.csv')

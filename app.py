@@ -1,10 +1,10 @@
-import streamlit as st
 import pandas as pd
-import numpy as np
+import streamlit as st
+
 from utils.data_loader import load_processed_data
-from utils.data_processor import calculate_growth_metrics, calculate_market_share
-from utils.visualizer import create_trend_chart, create_market_share_pie_chart, create_growth_bar_chart
-from utils.ui_components import display_kpi_card, create_filters
+from utils.data_processor import calculate_market_share, calculate_total_growth
+from utils.ui_components import create_filters
+from utils.visualizer import create_growth_bar_chart, create_market_share_pie_chart, create_trend_chart
 
 st.set_page_config(
     page_title="Vahan Dashboard for Investors",
@@ -15,14 +15,15 @@ st.set_page_config(
 st.title("Vehicle Registration Dashboard")
 st.markdown("A data-driven dashboard for investors to analyze vehicle registration trends, built using Streamlit.")
 
+
 @st.cache_data
 def get_data():
-    df = load_processed_data()
-    if df.empty:
-        return df
-    
-    df = calculate_growth_metrics(df)
-    return df
+    return load_processed_data()
+
+
+def format_pct(value):
+    return "N/A" if pd.isna(value) else f"{value:.2%}"
+
 
 data = get_data()
 
@@ -32,37 +33,33 @@ if data.empty:
 
 date_range, selected_manufacturers, selected_vehicle_types = create_filters(data)
 
-st.header("Key Investor Insights")
-
-filtered_data = data[
-    (data['Date'] >= date_range[0]) &
-    (data['Date'] <= date_range[1]) &
-    (data['Manufacturer'].isin(selected_manufacturers)) &
-    (data['Vehicle_Type'].isin(selected_vehicle_types))
+# Keep full history for the selection so growth look-backs can reach before the start date.
+selected_data = data[
+    data['Manufacturer'].isin(selected_manufacturers) &
+    data['Vehicle_Type'].isin(selected_vehicle_types)
 ]
+filtered_data = selected_data[selected_data['Date'].between(*date_range)]
 
 if filtered_data.empty:
     st.warning("No data available for the selected filters.")
     st.stop()
 
+st.header("Key Investor Insights")
 st.subheader("Performance Overview")
-col1, col2, col3, col4 = st.columns(4)
 
-total_registrations = filtered_data['Registrations'].sum()
-yoy_growth_total = filtered_data['YoY_Growth_Total'].iloc[-1] if 'YoY_Growth_Total' in filtered_data.columns and not filtered_data['YoY_Growth_Total'].empty else np.nan
-qoq_growth_total = filtered_data['QoQ_Growth_Total'].iloc[-1] if 'QoQ_Growth_Total' in filtered_data.columns and not filtered_data['QoQ_Growth_Total'].empty else np.nan
+latest_month = filtered_data['Date'].max()
+yoy_growth_total, qoq_growth_total = calculate_total_growth(selected_data, latest_month)
 top_manufacturer = filtered_data.groupby('Manufacturer')['Registrations'].sum().idxmax()
 
-with col1:
-    display_kpi_card("Total Registrations", f"{total_registrations:,}")
-with col2:
-    yoy_delta = f"{yoy_growth_total:.2%}" if not pd.isna(yoy_growth_total) else "N/A"
-    display_kpi_card("Overall YoY Growth", yoy_delta)
-with col3:
-    qoq_delta = f"{qoq_growth_total:.2%}" if not pd.isna(qoq_growth_total) else "N/A"
-    display_kpi_card("Overall QoQ Growth", qoq_delta)
-with col4:
-    display_kpi_card("Top Manufacturer", top_manufacturer)
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Total Registrations", f"{filtered_data['Registrations'].sum():,}", border=True,
+            help="Sum of registrations for the selected filters and date range.")
+col2.metric("Overall YoY Growth", format_pct(yoy_growth_total), border=True,
+            help=f"Combined registrations in {latest_month:%b %Y} vs the same month a year earlier.")
+col3.metric("Overall QoQ Growth", format_pct(qoq_growth_total), border=True,
+            help=f"Combined registrations in {latest_month:%b %Y} vs three months earlier.")
+col4.metric("Top Manufacturer", top_manufacturer, border=True,
+            help="Manufacturer with the most registrations in the selected range.")
 
 st.markdown("---")
 
@@ -82,6 +79,6 @@ with growth_col2:
     st.plotly_chart(qoq_chart, use_container_width=True)
 
 st.subheader("Market Share Analysis")
-market_share_df = calculate_market_share(filtered_data, date_range)
+market_share_df = calculate_market_share(filtered_data)
 market_share_chart = create_market_share_pie_chart(market_share_df, date_range)
 st.plotly_chart(market_share_chart, use_container_width=True)
