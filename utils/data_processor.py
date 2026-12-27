@@ -59,7 +59,7 @@ def process_vahan_data(raw_data_path=RAW_PATH):
 
 def main():
     if not os.path.exists(RAW_PATH):
-        print(f"Raw data file not found at {RAW_PATH}. Please run scripts/scrape_vahan_data.py first.")
+        print(f"Raw data file not found at {RAW_PATH}. Please run scripts/generate_synthetic_data.py first.")
         return
 
     print("Processing raw data...")

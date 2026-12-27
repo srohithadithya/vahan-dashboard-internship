@@ -109,7 +109,7 @@ The dashboard opens at **http://localhost:8501**. The processed dataset is alrea
 ### Regenerating the data (optional)
 
 ```bash
-python scripts/scrape_vahan_data.py   # writes data/raw/vahan_data_raw.csv
+python scripts/generate_synthetic_data.py   # writes data/raw/vahan_data_raw.csv
 python utils/data_processor.py        # writes data/processed/vahan_data_processed.csv
 ```
 
@@ -123,7 +123,7 @@ The project is a small three-stage pipeline: **generate → process → visualiz
 
 ```mermaid
 flowchart LR
-    A["scripts/scrape_vahan_data.py<br/>synthetic generator"] -->|raw CSV| B["utils/data_processor.py<br/>adds YoY / QoQ growth"]
+    A["scripts/generate_synthetic_data.py<br/>synthetic generator"] -->|raw CSV| B["utils/data_processor.py<br/>adds YoY / QoQ growth"]
     B -->|processed CSV| C["utils/data_loader.py<br/>cached load"]
     C --> D["app.py<br/>Streamlit app"]
     E["utils/ui_components.py<br/>sidebar filters"] --> D
@@ -140,7 +140,7 @@ vahan-dashboard-internship/
 ├── .streamlit/
 │   └── config.toml                 # Light theme (colours, radius, font)
 ├── scripts/
-│   └── scrape_vahan_data.py        # Generates the synthetic raw dataset (seeded)
+│   └── generate_synthetic_data.py  # Generates the synthetic raw dataset (seeded)
 ├── utils/
 │   ├── data_processor.py           # Growth + market-share logic; CLI to build processed CSV
 │   ├── data_loader.py              # Loads the processed CSV

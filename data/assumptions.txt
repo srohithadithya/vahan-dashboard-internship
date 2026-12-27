@@ -1,15 +1,15 @@
 Data Assumptions for Synthetic Vahan Dashboard Dataset
 
-1. Data Source: The data is synthetically generated to replicate the structure and content of the public Vahan Dashboard, as no direct download link was available.
+1. Data Source: The data is synthetically generated to replicate the structure of the public Vahan Dashboard, as no direct download link was available. It is produced by scripts/generate_synthetic_data.py with a fixed random seed, so it is reproducible.
 
-2. Time Frame: The dataset covers a period of three years, from January 1, 2022, to the current date, to allow for the calculation of Year-over-Year (YoY) and Quarter-over-Quarter (QoQ) growth metrics.
+2. Time Frame: The committed dataset covers January 2022 to August 2025 (44 months), which allows Year-over-Year (YoY) and Quarter-over-Quarter (QoQ) growth to be calculated. Re-running the generator extends the range to the current month.
 
 3. Granularity: The data is provided at a monthly level, with each entry representing the total registrations for a specific manufacturer, vehicle type, and month.
 
 4. Vehicle Types: The dataset includes three vehicle categories as specified in the assignment: 2W (Two-wheelers), 3W (Three-wheelers), and 4W (Four-wheelers).
 
-5. Manufacturers: The manufacturers are fictional but representative of the real market leaders in each vehicle category. The same manufacturer may appear in multiple categories (e.g., Bajaj in both 2W and 3W).
+5. Manufacturers: Real market-leader names are used so the dataset resembles the actual market, but the figures do not reflect their real performance. A manufacturer can appear in more than one category (e.g., Bajaj Auto in 2W and 3W, Mahindra in 3W and 4W).
 
-6. Registration Numbers: The registration numbers are random integers within a specific range for each vehicle type, scaled to provide a semblance of realism (e.g., 2W registrations are higher than 3W registrations). No specific market trends or seasonal variations are embedded in the data.
+6. Registration Numbers: The registration numbers are random integers within a specific range for each vehicle type (2W: 100,000-300,000; 4W: 50,000-150,000; 3W: 5,000-20,000), scaled to provide a semblance of realism. No market trends or seasonal variations are embedded in the data, so any insights are illustrative only.
 
-7. Missing Data: The synthetic dataset does not contain any missing or null values. Real-world data would require additional cleaning and handling of missing values.
+7. Missing Data: The synthetic dataset has no missing months or null values. Growth calculations rely on this (one row per month per series); real-world data would need gaps filled or resampled first.
