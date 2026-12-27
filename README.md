@@ -7,7 +7,7 @@
 Track registrations, Year-over-Year and Quarter-over-Quarter growth, and market share across manufacturers and vehicle categories, all from one interactive screen.
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.40%2B-FF4B4B?logo=streamlit&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.46%2B-FF4B4B?logo=streamlit&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-5%2B-3F4F75?logo=plotly&logoColor=white)
 ![pytest](https://img.shields.io/badge/tested_with-pytest-0A9EDC?logo=pytest&logoColor=white)
@@ -52,16 +52,16 @@ Every chart and KPI responds to the sidebar filters, so you can go from the whol
     </td>
     <td width="33%" valign="top">
       <h3>📈 Trend Analysis</h3>
-      Monthly registration lines per manufacturer with a unified hover, so you can compare everyone at a given month.
+      Monthly registration lines with a unified hover. Toggle between grouping by <b>manufacturer</b> or <b>vehicle type</b>.
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
       <h3>🚀 Growth Comparison</h3>
-      Side-by-side YoY and QoQ bar charts for the latest month in range, grouped by vehicle category, to spot leaders and laggards.
+      Side-by-side YoY and QoQ bar charts for the latest month in range, coloured by vehicle category, to spot leaders and laggards.
     </td>
     <td width="33%" valign="top">
-      <h3>🥧 Market Share</h3>
+      <h3>🏆 Market Share</h3>
       Each manufacturer's share of registrations within the current filters and date range.
     </td>
     <td width="33%" valign="top">
@@ -76,9 +76,10 @@ Every chart and KPI responds to the sidebar filters, so you can go from the whol
 | Section | What it shows | Answers |
 |---|---|---|
 | **Performance Overview** | 4 KPI cards | How big is the selection, and is it growing? |
-| **Registration Trends** | Line chart, one line per manufacturer | How has volume moved month to month? |
+| **Registration Trends** | Line chart by manufacturer or vehicle type | How has volume moved month to month? |
 | **Growth Analysis** | YoY and QoQ bar charts | Who grew or shrank most in the latest month? |
-| **Market Share** | Pie chart | Who dominates the selected segment and period? |
+| **Market Share** | Ranked horizontal bar chart | Who dominates the selected segment and period? |
+| **View filtered data** | Expandable table | What are the exact numbers behind the charts? |
 
 ---
 
@@ -136,6 +137,8 @@ flowchart LR
 vahan-dashboard-internship/
 ├── app.py                          # Streamlit entry point: layout, KPIs, charts
 ├── requirements.txt
+├── .streamlit/
+│   └── config.toml                 # Light theme (colours, radius, font)
 ├── scripts/
 │   └── scrape_vahan_data.py        # Generates the synthetic raw dataset (seeded)
 ├── utils/
@@ -159,7 +162,7 @@ vahan-dashboard-internship/
 | `utils/data_processor.py` | All numeric logic, plus the processing CLI | `calculate_growth_metrics`, `calculate_total_growth`, `calculate_market_share` |
 | `utils/data_loader.py` | Read the processed CSV and parse dates | `load_processed_data` |
 | `utils/ui_components.py` | Sidebar widgets and their return values | `create_filters` |
-| `utils/visualizer.py` | Plotly figures, with empty-data fallbacks | `create_trend_chart`, `create_growth_bar_chart`, `create_market_share_pie_chart` |
+| `utils/visualizer.py` | Plotly figures, with empty-data fallbacks | `create_trend_chart`, `create_growth_bar_chart`, `create_market_share_chart`, `style_figure` |
 
 ### Tech stack
 
